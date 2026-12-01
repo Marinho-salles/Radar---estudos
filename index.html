@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarEdital AI — Engenharia Reversa de Concursos</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Notificação flutuante (Toast) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span class="toast-icon">✨</span>
+    <span id="toast-message"></span>
+    <button id="toast-close" class="toast-close" aria-label="Fechar aviso">✕</button>
+  </div>
+
+  <!-- Barra Superior Fixa -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <div class="brand">
+        <div class="brand-logo">📡</div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">RadarEdital AI</span>
+            <span class="badge-blue">Engenharia Reversa</span>
+          </div>
+          <p class="brand-subtitle">Pacote único de estudos baseado nas últimas provas da banca</p>
+        </div>
+      </div>
+
+      <div class="navbar-actions">
+        <select id="exam-select" class="select-input desktop-only" aria-label="Selecionar concurso ativo"></select>
+
+        <button id="btn-open-new-exam" class="btn btn-primary" type="button">
+          ＋ Gerar Novo Pacote
+        </button>
+
+        <div class="progress-chip desktop-xl-only">
+          <div class="progress-chip-text">
+            <small>Edital Concluído</small>
+            <strong id="nav-progress-text">0%</strong>
+          </div>
+          <div class="progress-bar-sm">
+            <div id="nav-progress-fill" class="progress-fill-green" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button id="btn-open-pix-top" class="btn btn-pix-outline" type="button">
+          ❤️ Apoiar com Pix
+        </button>
+      </div>
+    </div>
+
+    <!-- Pills rápidas de alternância entre concursos -->
+    <div class="container quick-exams-bar">
+      <span class="quick-exams-label">PACOTES PRONTOS:</span>
+      <div id="quick-exams-list" class="quick-exams-list"></div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="container main-content">
+    <!-- Card de Resumo do Concurso Ativo -->
+    <section class="card summary-card">
+      <div class="summary-top">
+        <div class="summary-info">
+          <div class="summary-badges">
+            <span id="summary-banca" class="badge-blue"></span>
+            <span id="summary-provas" class="badge-gray"></span>
+          </div>
+          <h1 id="summary-titulo" class="summary-title"></h1>
+          <p id="summary-cargo" class="summary-desc"></p>
+        </div>
+
+        <div class="summary-progress-box">
+          <div class="summary-progress-header">
+            <span>Seu Progresso no Edital</span>
+            <strong id="summary-progress-text" class="text-green">0% concluído</strong>
+          </div>
+          <div class="progress-bar-md">
+            <div id="summary-progress-fill" class="progress-fill-green" style="width: 0%"></div>
+          </div>
+          <small class="muted-text">
+            Marque Teoria, Questões e Revisão no edital verticalizado para atualizar sua meta.
+          </small>
+        </div>
+      </div>
+
+      <!-- Banner 80/20 -->
+      <div class="pareto-banner">
+        <div class="pareto-left">
+          <div class="pareto-icon">🔥</div>
+          <div>
+            <div class="pareto-kicker">REGRA DE PARETO 80/20 DETECTADA PELA IA</div>
+            <div id="summary-pareto" class="pareto-text"></div>
+          </div>
+        </div>
+        <button id="btn-focus-top20" class="btn btn-emerald-light" type="button">
+          Focar nos Top Tópicos →
+        </button>
+      </div>
+    </section>
+
+    <!-- Navegação das 4 Abas -->
+    <nav class="tabs-nav" aria-label="Módulos do Pacote Único">
+      <button class="tab-btn active" data-tab="incidencia" type="button">
+        📊 1. Mapa de Incidência &amp; Edital
+      </button>
+      <button class="tab-btn" data-tab="questoes" type="button">
+        📝 2. Caderno de Provas (<span id="tab-q-count">0</span>)
+      </button>
+      <button class="tab-btn" data-tab="resumos" type="button">
+        📘 3. Guia Direto &amp; Flashcards
+      </button>
+      <button class="tab-btn" data-tab="simulado" type="button">
+        🎯 4. Simulado Diagnóstico 80/20
+      </button>
+    </nav>
+
+    <!-- Área Dinâmica da Aba Ativa -->
+    <section id="tab-content"></section>
+
+    <!-- Rodapé de Apoio Voluntário via Pix -->
+    <footer class="card footer-pix">
+      <div class="footer-pix-left">
+        <div class="footer-heart">❤️</div>
+        <div>
+          <p class="footer-title">
+            Plataforma 100% gratuita. Se o RadarEdital ajudou nos seus estudos, mande um Pix com o valor que você sentir no coração!
+          </p>
+          <p class="footer-sub">
+            Todos os recursos, simulados e gerações por IA são livres para todos os concurseiros.
+          </p>
+        </div>
+      </div>
+      <button id="btn-open-pix-footer" class="btn btn-green" type="button">
+        ❤️ Gostou? Mande um Pix
+      </button>
+    </footer>
+  </main>
+
+  <!-- MODAL 1: GERAR NOVO PACOTE -->
+  <div id="modal-new-exam" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2>🧠 Novo Concurso • Engenharia Reversa</h2>
+          <p class="muted-text">A IA cruza seu edital com as últimas provas da banca em segundos.</p>
+        </div>
+        <button id="btn-close-new-exam" class="icon-close" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <!-- Formulário -->
+      <form id="form-new-exam" class="form-stack">
+        <div class="grid-2">
+          <div class="field">
+            <label for="input-concurso">Concurso / Órgão *</label>
+            <input id="input-concurso" type="text" required placeholder="Ex: INSS, Receita Federal, TJ-SP" />
+          </div>
+          <div class="field">
+            <label for="input-cargo">Cargo *</label>
+            <input id="input-cargo" type="text" required placeholder="Ex: Técnico do Seguro Social" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="input-banca">Banca Examinadora</label>
+          <select id="input-banca">
+            <option value="FGV">FGV</option>
+            <option value="Cebraspe (Certo/Errado)">Cebraspe (Certo/Errado)</option>
+            <option value="Cesgranrio">Cesgranrio</option>
+            <option value="FCC">FCC</option>
+            <option value="Vunesp">Vunesp</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="input-edital">Conteúdo Programático do Edital</label>
+            <button id="btn-simulate-pdf" class="link-btn" type="button">📄 Simular Upload de PDF</button>
+          </div>
+          <textarea
+            id="input-edital"
+            rows="4"
+            placeholder="Cole aqui os tópicos do edital verticalizado ou clique em 'Simular Upload de PDF'..."
+          ></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-cancel-new-exam" class="btn btn-outline" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">✨ Gerar Pacote Único com IA</button>
+        </div>
+      </form>
+
+      <!-- Pipeline Animado (visível durante geração) -->
+      <div id="pipeline-view" class="pipeline-view hidden">
+        <div class="pipeline-header">
+          <div class="pipeline-spinner">✨</div>
+          <h3>Montando seu Pacote Único...</h3>
+          <p id="pipeline-subtitle" class="muted-text"></p>
+        </div>
+        <div class="pipeline-steps">
+          <div class="pipeline-step" data-step="1">1. Localizando últimas provas da banca...</div>
+          <div class="pipeline-step" data-step="2">2. Cruzando tópicos com o edital...</div>
+          <div class="pipeline-step" data-step="3">3. Calculando matriz de incidência...</div>
+          <div class="pipeline-step" data-step="4">4. Gerando pacote único...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DOAÇÃO VOLUNTÁRIA VIA PIX -->
+  <div id="modal-pix" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box modal-box-lg">
+      <div class="modal-header">
+        <div>
+          <span class="badge-green">Apoio Voluntário • 100% Gratuito</span>
+          <h2>❤️ Apoie o RadarEdital AI com um Pix</h2>
+        </div>
+        <div class="modal-header-right">
+          <button id="btn-toggle-pix-config" class="btn btn-small-gray" type="button">
+            ⚙️ Configurar minha chave Pix
+          </button>
+          <button id="btn-close-pix" class="icon-close" type="button" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+
+      <!-- Painel de Configuração da Chave Pix -->
+      <form id="form-pix-config" class="pix-config-box hidden">
+        <div class="grid-2">
+          <div class="field">
+            <label for="input-pix-key">Sua Chave Pix (E-mail, CPF, Celular ou Aleatória) *</label>
+            <input id="input-pix-key" type="text" required placeholder="Ex: meuemail@pix.com.br" />
+          </div>
+          <div class="field">
+            <label for="input-pix-receiver">Nome do Recebedor</label>
+            <input id="input-pix-receiver" type="text" placeholder="Ex: João Silva" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-cancel-pix-config" class="btn btn-outline" type="button">Cancelar</button>
+          <button class="btn btn-green" type="submit">✓ Salvar Chave Pix</button>
+        </div>
+      </form>
+
+      <p class="pix-welcome">
+        Gostou do <strong>RadarEdital AI</strong>? Mande um Pix com o valor que você sentir no coração!
+        Sua contribuição mantém a IA no ar e ajuda milhares de concurseiros.
+      </p>
+
+      <!-- Sugestões Simbólicas -->
+      <div class="pix-tiers">
+        <button class="pix-tier-btn" data-tier="cafe" type="button">
+          <strong>☕ Cafézinho</strong><span>R$ 5</span>
+        </button>
+        <button class="pix-tier-btn" data-tier="apostila" type="button">
+          <strong>📚 Apostila</strong><span>R$ 15</span>
+        </button>
+        <button class="pix-tier-btn" data-tier="turbinar" type="button">
+          <strong>🚀 Turbinar IA</strong><span>R$ 30</span>
+        </button>
+        <button class="pix-tier-btn active" data-tier="livre" type="button">
+          <strong>💛 Livre no coração</strong><span>Qualquer valor</span>
+        </button>
+      </div>
+
+      <div id="pix-thanks-msg" class="pix-thanks">
+        💛 Valor livre no coração: abra o app do seu banco, cole a chave abaixo e envie o valor que desejar!
+      </div>
+
+      <!-- QR Code + Chave Pix -->
+      <div class="pix-card">
+        <div class="pix-qr-col">
+          <div class="qr-frame">
+            <svg viewBox="0 0 180 180" width="144" height="144" role="img" aria-label="QR Code Pix">
+              <rect width="180" height="180" rx="12" fill="#FFFFFF" />
+              <rect x="14" y="14" width="42" height="42" rx="6" fill="none" stroke="#0F172A" stroke-width="6" />
+              <rect x="25" y="25" width="20" height="20" rx="2" fill="#0F172A" />
+              <rect x="124" y="14" width="42" height="42" rx="6" fill="none" stroke="#0F172A" stroke-width="6" />
+              <rect x="135" y="25" width="20" height="20" rx="2" fill="#0F172A" />
+              <rect x="14" y="124" width="42" height="42" rx="6" fill="none" stroke="#0F172A" stroke-width="6" />
+              <rect x="25" y="135" width="20" height="20" rx="2" fill="#0F172A" />
+              <g fill="#0F172A">
+                <rect x="68" y="16" width="8" height="8" rx="1.5" />
+                <rect x="84" y="16" width="16" height="8" rx="1.5" />
+                <rect x="108" y="24" width="8" height="16" rx="1.5" />
+                <rect x="68" y="32" width="16" height="8" rx="1.5" />
+                <rect x="16" y="68" width="12" height="8" rx="1.5" />
+                <rect x="36" y="68" width="16" height="8" rx="1.5" />
+                <rect x="132" y="68" width="16" height="8" rx="1.5" />
+                <rect x="156" y="68" width="8" height="20" rx="1.5" />
+                <rect x="68" y="132" width="12" height="8" rx="1.5" />
+                <rect x="104" y="132" width="16" height="8" rx="1.5" />
+                <rect x="124" y="124" width="16" height="8" rx="1.5" />
+                <rect x="148" y="124" width="16" height="16" rx="2" />
+                <rect x="144" y="152" width="20" height="12" rx="1.5" />
+              </g>
+              <rect x="62" y="62" width="56" height="56" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2.5" />
+              <g transform="translate(90, 90) rotate(45)">
+                <rect x="-13" y="-13" width="11" height="11" rx="2.5" fill="#10B981" />
+                <rect x="2" y="-13" width="11" height="11" rx="2.5" fill="#10B981" />
+                <rect x="-13" y="2" width="11" height="11" rx="2.5" fill="#10B981" />
+                <rect x="2" y="2" width="11" height="11" rx="2.5" fill="#10B981" />
+              </g>
+            </svg>
+          </div>
+          <small id="pix-receiver-display" class="muted-text"></small>
+        </div>
+
+        <div class="pix-key-col">
+          <label class="pix-key-label">CHAVE PIX (COPIE E COLE NO APP DO SEU BANCO)</label>
+          <div id="pix-key-display" class="pix-key-box"></div>
+          <button id="btn-copy-pix" class="btn btn-green btn-full" type="button">
+            📋 Copiar Chave Pix
+          </button>
+          <p class="pix-steps-note">
+            1. Clique em <strong>Copiar Chave Pix</strong> • 2. Abra o app do seu banco • 3. Escolha o valor que sentir no coração.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts separados na ordem correta -->
+  <script src="js/dados.js"></script>
+  <script src="js/ia.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
